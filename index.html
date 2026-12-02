@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus University | Student Portal</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-width: 250px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #0f172a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #38bdf8;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 1rem 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            padding: 0.85rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #cbd5e1;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #1e293b;
+            color: white;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #1e293b;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            padding: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* View Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Grids */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: var(--success);
+            margin-top: 0.25rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.925rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        /* Announcements */
+        .announcement-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .announcement-item:last-child {
+            border-bottom: none;
+        }
+
+        .announcement-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .announcement-title {
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-main);
+        }
+
+        /* Profile Form */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .profile-card {
+            text-align: center;
+        }
+
+        .profile-avatar-lg {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .form-control:disabled {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .dashboard-grid, .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span>🎓</span> Nexus Portal
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" data-target="dashboard">📊 Dashboard</li>
+            <li class="nav-item" data-target="schedule">📅 Class Schedule</li>
+            <li class="nav-item" data-target="grades">📝 Grades</li>
+            <li class="nav-item" data-target="announcements">📢 Announcements</li>
+            <li class="nav-item" data-target="profile">👤 Student Profile</li>
+        </ul>
+        <div class="sidebar-footer">
+            Fall Semester 2026<br>
+            Student ID: #2026-8841
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <div class="header-title" id="pageTitle">Dashboard</div>
+            </div>
+            <div class="user-badge" onclick="navigateTo('profile')">
+                <span id="headerUserName" style="font-weight: 500; font-size: 0.95rem;">Alex Rivera</span>
+                <div class="avatar" id="headerAvatar">AR</div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- DASHBOARD SECTION -->
+            <section id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="card">
+                        <div class="stat-label">Cumulative GPA</div>
+                        <div class="stat-value">3.86</div>
+                        <div class="stat-sub">Dean's List Standing</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Enrolled Credits</div>
+                        <div class="stat-value">16.0</div>
+                        <div class="stat-sub">5 Active Courses</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Attendance Rate</div>
+                        <div class="stat-value">96%</div>
+                        <div class="stat-sub">Above department avg</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Pending Tasks</div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-sub" style="color: var(--warning);">2 due this week</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Today's Classes</h2>
+                            <button class="btn btn-sm" onclick="navigateTo('schedule')">Full Schedule</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Course</th>
+                                        <th>Room</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="todayScheduleBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Announcements</h2>
+                            <button class="btn btn-sm" onclick="navigateTo('announcements')">View All</button>
+                        </div>
+                        <div id="dashboardAnnouncements"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCHEDULE SECTION -->
+            <section id="schedule" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Weekly Class Schedule</h2>
+                    </div>
+                    <div class="filter-bar" id="dayFilters">
+                        <button class="filter-btn active" data-day="All">All Days</button>
+                        <button class="filter-btn" data-day="Mon/Wed">Mon / Wed</button>
+                        <button class="filter-btn" data-day="Tue/Thu">Tue / Thu</button>
+                        <button class="filter-btn" data-day="Friday">Friday</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Course Code</th>
+                                    <th>Course Title</th>
+                                    <th>Days</th>
+                                    <th>Time</th>
+                                    <th>Instructor</th>
+                                    <th>Location</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fullScheduleBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GRADES SECTION -->
+            <section id="grades" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Academic Transcript & Current Grades</h2>
+                        <span class="badge badge-info">Term GPA: 3.88</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Course Name</th>
+                                    <th>Credits</th>
+                                    <th>Midterm</th>
+                                    <th>Current Score</th>
+                                    <th>Letter Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS SECTION -->
+            <section id="announcements" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Campus & Course Announcements</h2>
+                    </div>
+                    <div id="allAnnouncementsList"></div>
+                </div>
+            </section>
+
+            <!-- PROFILE SECTION -->
+            <section id="profile" class="section">
+                <div class="profile-grid">
+                    <div class="card profile-card">
+                        <div class="profile-avatar-lg" id="profileAvatarLg">AR</div>
+                        <h3 id="profileDisplayName">Alex Rivera</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;">B.S. in Computer Science</p>
+                        <span class="badge badge-success">Active Student</span>
+                        <div style="margin-top: 1.5rem; text-align: left; font-size: 0.9rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                            <p style="margin-bottom: 0.5rem;"><strong>Student ID:</strong> 2026-8841</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>Academic Year:</strong> Junior (3rd Year)</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>Advisor:</strong> Dr. Elena Vance</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Personal Information</h2>
+                        </div>
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="inputName" class="form-control" value="Alex Rivera" required>
+                            </div>
+                            <div class="form-group">
+                                <label>University Email</label>
+                                <input type="email" class="form-control" value="alex.rivera@nexus-edu.example" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="inputPhone" class="form-control" value="(555) 234-5678">
+                            </div>
+                            <div class="form-group">
+                                <label>Campus Mailing Address</label>
+                                <input type="text" id="inputAddress" class="form-control" value="742 Evergreen Hall, Room 304">
+                            </div>
+                            <button type="submit" class="btn">Save Changes</button>
+                            <span id="saveMessage" style="margin-left: 1rem; color: var(--success); font-size: 0.9rem; display: none;">✓ Profile updated!</span>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Fictional Student Portal Data
+        const scheduleData = [
+            { code: "CS-301", title: "Human-Computer Interaction", days: "Mon/Wed", time: "09:00 AM - 10:30 AM", instructor: "Prof. Marcus Sterling", room: "Tech Center 204", today: true, status: "Completed" },
+            { code: "CS-315", title: "Data Structures & Algorithms", days: "Mon/Wed", time: "01:00 PM - 02:30 PM", instructor: "Dr. Sarah Jenkins", room: "Science Hall 110", today: true, status: "Upcoming" },
+            { code: "MATH-240", title: "Linear Algebra", days: "Tue/Thu", time: "10:00 AM - 11:30 AM", instructor: "Dr. Alan Grant", room: "Euler Bldg 302", today: false, status: "Scheduled" },
+            { code: "ENG-210", title: "Technical Writing", days: "Tue/Thu", time: "02:00 PM - 03:30 PM", instructor: "Prof. Claire Bennett", room: "Humanities 105", today: false, status: "Scheduled" },
+            { code: "CS-301L", title: "HCI Design Lab", days: "Friday", time: "11:00 AM - 01:00 PM", instructor: "TA Kevin Patel", room: "Design Studio B", today: false, status: "Scheduled" }
+        ];
+
+        const gradesData = [
+            { code: "CS-301", name: "Human-Computer Interaction", credits: 3, midterm: "94%", score: 95.5, grade: "A" },
+            { code: "CS-315", name: "Data Structures & Algorithms", credits: 4, midterm: "89%", score: 91.0, grade: "A-" },
+            { code: "MATH-240", name: "Linear Algebra", credits: 4, midterm: "87%", score: 88.5, grade: "B+" },
+            { code: "ENG-210", name: "Technical Writing", credits: 3, midterm: "96%", score: 97.0, grade: "A" },
+            { code: "CS-301L", name: "HCI Design Lab", credits: 2, midterm: "92%", score: 94.0, grade: "A" }
+        ];
+
+        const announcementsData = [
+            { id: 1, title: "Spring 2027 Course Registration Opens Next Week", category: "Registrar", date: "Dec 1, 2026", content: "Priority registration for Junior and Senior students begins Monday at 8:00 AM. Please meet with your academic advisor to clear any registration holds." },
+            { id: 2, title: "CS-301 Usability Testing Prototype Due", category: "Course Update", date: "Nov 30, 2026", content: "Reminder: Upload your interactive HTML/CSS prototype links to Canvas before Friday at 11:59 PM." },
+            { id: 3, title: "Extended Library Hours for Finals Week", category: "Campus Life", date: "Nov 28, 2026", content: "The Main University Library will remain open 24/7 starting December 7 through the end of final examinations." },
+            { id: 4, title: "Annual Campus Hackathon Sign-Ups", category: "Events", date: "Nov 25, 2026", content: "Form teams of up to 4 students and build solutions for sustainable campus living. Free meals and prizes provided!" }
+        ];
+
+        // Navigation Logic
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section');
+        const pageTitle = document.getElementById('pageTitle');
+        const sidebar = document.getElementById('sidebar');
+
+        function navigateTo(targetId) {
+            navItems.forEach(item => {
+                item.classList.toggle('active', item.dataset.target === targetId);
+                if (item.dataset.target === targetId) {
+                    pageTitle.textContent = item.textContent.replace(/^[^\w]+/, '');
+                }
+            });
+
+            sections.forEach(sec => {
+                sec.classList.toggle('active', sec.id === targetId);
+            });
+
+            sidebar.classList.remove('open');
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => navigateTo(item.dataset.target));
+        });
+
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Populate Dashboard Today's Schedule
+        function renderTodaySchedule() {
+            const tbody = document.getElementById('todayScheduleBody');
+            const todayClasses = scheduleData.filter(c => c.today);
+            tbody.innerHTML = todayClasses.map(c => `
+                <tr>
+                    <td><strong>${c.time}</strong></td>
+                    <td>${c.code}: ${c.title}</td>
+                    <td>${c.room}</td>
+                    <td><span class="badge ${c.status === 'Completed' ? 'badge-success' : 'badge-info'}">${c.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate Full Schedule
+        function renderFullSchedule(filterDay = 'All') {
+            const tbody = document.getElementById('fullScheduleBody');
+            const filtered = filterDay === 'All' ? scheduleData : scheduleData.filter(c => c.days === filterDay);
+            tbody.innerHTML = filtered.map(c => `
+                <tr>
+                    <td><strong>${c.code}</strong></td>
+                    <td>${c.title}</td>
+                    <td>${c.days}</td>
+                    <td>${c.time}</td>
+                    <td>${c.instructor}</td>
+                    <td>${c.room}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.querySelectorAll('#dayFilters .filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('#dayFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                renderFullSchedule(e.target.dataset.day);
+            });
+        });
+
+        // Populate Grades
+        function renderGrades() {
+            const tbody = document.getElementById('gradesBody');
+            tbody.innerHTML = gradesData.map(g => `
+                <tr>
+                    <td><strong>${g.code}</strong></td>
+                    <td>${g.name}</td>
+                    <td>${g.credits}</td>
+                    <td>${g.midterm}</td>
+                    <td>${g.score.toFixed(1)}%</td>
+                    <td><span class="badge ${g.grade.startsWith('A') ? 'badge-success' : 'badge-info'}">${g.grade}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate Announcements
+        function renderAnnouncements() {
+            const dashContainer = document.getElementById('dashboardAnnouncements');
+            const allContainer = document.getElementById('allAnnouncementsList');
+
+            dashContainer.innerHTML = announcementsData.slice(0, 2).map(a => `
+                <div class="announcement-item">
+                    <div class="announcement-meta">
+                        <span>${a.category}</span>
+                        <span>${a.date}</span>
+                    </div>
+                    <div class="announcement-title">${a.title}</div>
+                    <p style="font-size: 0.875rem; color: var(--text-muted);">${a.content}</p>
+                </div>
+            `).join('');
+
+            allContainer.innerHTML = announcementsData.map(a => `
+                <div class="announcement-item">
+                    <div class="announcement-meta">
+                        <span class="badge badge-info">${a.category}</span>
+                        <span>${a.date}</span>
+                    </div>
+                    <div class="announcement-title" style="font-size: 1.05rem; margin-top: 0.4rem;">${a.title}</div>
+                    <p style="font-size: 0.925rem; color: var(--text-muted); line-height: 1.5;">${a.content}</p>
+                </div>
+            `).join('');
+        }
+
+        // Profile Form Interactive Update (Client-Side)
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('inputName').value.trim();
+            if (newName) {
+                const initials = newName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                document.getElementById('headerUserName').textContent = newName;
+                document.getElementById('profileDisplayName').textContent = newName;
+                document.getElementById('headerAvatar').textContent = initials;
+                document.getElementById('profileAvatarLg').textContent = initials;
+
+                const msg = document.getElementById('saveMessage');
+                msg.style.display = 'inline';
+                setTimeout(() => msg.style.display = 'none', 3000);
+            }
+        });
+
+        // Initialize Views
+        renderTodaySchedule();
+        renderFullSchedule();
+        renderGrades();
+        renderAnnouncements();
+    </script>
+</body>
+</html>
